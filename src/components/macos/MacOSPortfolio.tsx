@@ -1,16 +1,14 @@
 "use client";
 
-import { useRef } from "react";
 import { MacOSMarkup } from "./MacOSMarkup";
-import { useMacOSRuntime } from "./useMacOSRuntime";
+import { MacOSProvider } from "./MacOSContext";
 
 export function MacOSPortfolio() {
-  const rootRef = useRef<HTMLDivElement>(null);
-  useMacOSRuntime(rootRef);
-
   return (
-    <div ref={rootRef} id="macos-portfolio">
-      <MacOSMarkup />
-    </div>
+    <MacOSProvider>
+      <div id="macos-portfolio">
+        <MacOSMarkup />
+      </div>
+    </MacOSProvider>
   );
 }

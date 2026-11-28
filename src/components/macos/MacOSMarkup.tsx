@@ -16,11 +16,13 @@ import { FooterBar } from "./sections/FooterBar";
 import { WindowLayer } from "./sections/WindowLayer";
 import { Spotlight } from "./sections/Spotlight";
 import { ContextMenu } from "./sections/ContextMenu";
+import { MacOSChrome } from "./MacOSChrome";
 
 /** Composed kit markup. Ids/classes must stay stable for the runtime. */
 export function MacOSMarkup() {
   return (
     <>
+      <MacOSChrome />
       <MenuBar />
       <Island />
       <NotesHost />
