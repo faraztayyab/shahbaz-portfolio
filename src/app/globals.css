@@ -1,5 +1,4 @@
 @import "tailwindcss";
 
 /* Kit styles load from /styles.css. Keep this file minimal so Tailwind
-   utilities remain available for unused neon components without fighting
-   the macOS portfolio body rules. */
+   remains available without fighting macOS portfolio body rules. */
