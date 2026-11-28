@@ -1,75 +1,47 @@
-(() => {
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const root = document.documentElement;
-const fine = matchMedia('(hover:hover) and (pointer:fine)');
-const EMAIL = 'shahbaztayyab1386@gmail.com';
-let whimsy = .5, focusMode = false;
+// @ts-nocheck
+/**
+ * Scoped port of the kit script. Element queries default to the portfolio host.
+ */
+import {
+  accents,
+  macosCapabilities,
+  macosClients,
+  macosJobs,
+  macosPrinciples,
+  macosProjects,
+  macosSite,
+  sectionCopy as sectionCopyData,
+  tracks as trackList,
+} from "@/data/macos";
 
-/* ---------------- Data ---------------- */
-const projects = [
-  {id:'elliott', name:'Elliott', client:'Legal & estate planning', year:2025, file:'Elliott — platform', platforms:['Web','Backend'], device:'browser', c1:'#5b9bff', c2:'#1a2a73',
-   big:'Onboard', small:'Client → documents',
-   tagline:'Legal and estate-planning platform',
-   summary:'A platform for client onboarding, questionnaires, asset summaries, family diagrams, document drafting, and administration.',
-   role:'Full-stack (independent)', team:'Solo on frontend and backend', time:'Production build',
-   challenge:'Estate-planning work involves conditional steps, sensitive client data, and heavy document work that is hard to manage across disconnected tools.',
-   approach:['Built the frontend and backend independently.','Built client onboarding and management workflows.','Built dynamic questionnaires and conditional forms.','Built asset summaries, family diagrams, and estate-planning workflows.','Built document drafting, review, and Python/docxtpl generation.','Built administration, team management, and role-based access.'],
-   metrics:[['Next.js','Frontend'],['Node.js','Backend'],['Python','Documents'],['Independent','Ownership']]},
-  {id:'benaa', name:'Benaa', client:'Healthcare SaaS', year:2025, file:'Benaa — Scribe', platforms:['Web','AI','Backend'], device:'browser', c1:'#b07cff', c2:'#4a1a73',
-   big:'Scribe', small:'SOAP · DAP · BIRP',
-   tagline:'Healthcare SaaS with AI clinical documentation',
-   summary:'Healthcare SaaS with AI clinical documentation, subscription-driven modules, and clinical workflows.',
-   role:'Full-stack (team)', team:'Feature work on existing product', time:'Ongoing product work',
-   challenge:'Clinical teams need faster documentation and plan-based module access without breaking existing healthcare operations.',
-   approach:['Shipped new product features across patient, clinic, medication, and meeting workflows.','Integrated Deepgram speech-to-text for Benaa Scribe.','Built subscription plan-driven module activation.','Supported SOAP, DAP, and BIRP note formats.','Contributed backend work and third-party integrations.'],
-   metrics:[['Deepgram','Speech-to-text'],['React','Frontend'],['Node.js','Backend'],['Team','Contribution']]},
-  {id:'fmf', name:'FMF', client:'Fast Mortgage Freedom', year:2024, file:'FMF — rebuild', platforms:['Web','Backend'], device:'browser', c1:'#3ee6a8', c2:'#0b6b62',
-   big:'Rebuild', small:'Frontend + API',
-   tagline:'Website redevelopment with custom backend',
-   summary:'Frontend redesign and a custom backend for the Fast Mortgage Freedom website.',
-   role:'Full-stack (independent)', team:'Solo rebuild', time:'Site redevelopment',
-   challenge:'The existing site needed a cleaner frontend and a backend that fit the product.',
-   approach:['Redesigned and built the frontend.','Built a custom backend.','Improved information architecture and interaction flow.'],
-   metrics:[['Next.js','Frontend'],['Express','Backend'],['MongoDB','Data'],['Independent','Ownership']]},
-  {id:'riayah', name:'Riayah Plus', client:'Healthcare platform', year:2024, file:'Riayah — mobile', platforms:['Mobile','Web','Backend'], device:'phone', c1:'#ff6fb5', c2:'#7a1a5a',
-   big:'Mobile', small:'React Native',
-   tagline:'Healthcare platform with web and mobile apps',
-   summary:'Healthcare platform spanning web and mobile, including a React Native mobile app built independently.',
-   role:'Mobile + platform', team:'Web contributions; mobile owned end to end', time:'Platform + app',
-   challenge:'Healthcare users needed consistent access on web and mobile as the product grew.',
-   approach:['Contributed frontend and backend work on the web platform.','Built the React Native mobile app independently.','Aligned mobile workflows with healthcare platform needs.'],
-   metrics:[['React Native','Mobile'],['Node.js','Backend'],['MongoDB','Data'],['Independent','Mobile app']]},
-  {id:'rentcomp', name:'Rentcomp', client:'Property comparison', year:2024, file:'Rentcomp — compare', platforms:['Web','Backend'], device:'browser', c1:'#ffa36c', c2:'#b9461a',
-   big:'Compare', small:'Market context',
-   tagline:'Property comparison platform',
-   summary:'A platform that compares user-submitted property details against comparable listings and shows rental market context.',
-   role:'Full-stack (independent)', team:'Solo full-stack', time:'Product build',
-   challenge:'Users needed a clearer way to compare a property against relevant market listings instead of checking scattered sources by hand.',
-   approach:['Built frontend and backend property comparison flows.','Integrated listing scraping.','Presented comparable listings for rental market analysis.'],
-   metrics:[['Next.js','Frontend'],['Playwright','Scraping'],['MongoDB','Data'],['Independent','Ownership']]},
-  {id:'easybounce', name:'EasyBounce', client:'EasyBounce & CheapVerifier', year:2024, file:'Integrations — frontend', platforms:['Web'], device:'browser', c1:'#5ac8fa', c2:'#0a4a8a',
-   big:'APIs', small:'Third-party glue',
-   tagline:'Frontend and third-party integration services',
-   summary:'Frontend development and third-party integration work for EasyBounce and CheapVerifier.',
-   role:'Frontend + integrations', team:'Product-facing services', time:'Feature work',
-   challenge:'The products needed reliable frontend experiences connected to external services.',
-   approach:['Built frontend product interfaces.','Wired third-party API and service integrations.','Kept product-facing flows reliable under external service constraints.'],
-   metrics:[['React','Frontend'],['APIs','Integrations'],['Services','Third-party'],['Frontend','Focus']]}
-];
-const caps = [
-  ['End-to-end product development','#5e5ce6','<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/>','I take a feature through requirements, UI, API, and data into a workflow that ships.'],
-  ['Scalable and maintainable systems','#007aff','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/>','I keep architecture clear and patterns reusable so the codebase stays readable as it grows.'],
-  ['Third-party integrations','#ff9500','<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>','I wire speech, documents, and external APIs into product flows that stay reliable.'],
-  ['Performance and reliability','#34c759','<path d="M4 12.5 9 17 20 6"/>','I build for real use. Fast interfaces, stable backends, and edge cases handled with care.'],
-  ['Full-stack delivery','#ff2d55','<path d="M4 7h16v10H4zM8 7V5h8v2"/>','Frontend and backend together: interfaces, APIs, data, and the workflows that connect them.'],
-  ['Product engineering','#af52de','<path d="M3 12c3-6 6-6 9 0s6 6 9 0"/>','I turn product requirements into working software without inventing scope that does not ship.']
-];
-const jobs = [
-  ['Full-Stack Developer','BugMonks','Dec 2024 – Nov 2026']
-];
-const clients = ['Elliott','Benaa','Fast Mortgage Freedom','Riayah Plus','Rentcomp','EasyBounce','CheapVerifier','BugMonks'];
-const accents = [['Blue','#0a7cff'],['Purple','#a550e0'],['Pink','#ff2d78'],['Red','#ff3b30'],['Orange','#ff8a00'],['Green','#28b446'],['Graphite','#8e8e93']];
+export function initMacOS(host: HTMLElement): () => void {
+  const $ = (s, el = host) => el.querySelector(s);
+  const $$ = (s, el = host) => [...el.querySelectorAll(s)];
+  const intervals = [];
+  const timeouts = [];
+  const gSetInterval = globalThis.setInterval.bind(globalThis);
+  const gSetTimeout = globalThis.setTimeout.bind(globalThis);
+  const setInterval = (fn, ms) => {
+    const id = gSetInterval(fn, ms);
+    intervals.push(id);
+    return id;
+  };
+  const setTimeout = (fn, ms) => {
+    const id = gSetTimeout(fn, ms);
+    timeouts.push(id);
+    return id;
+  };
+
+const html = document.documentElement;
+const fine = matchMedia('(hover:hover) and (pointer:fine)');
+const EMAIL = macosSite.email;
+let whimsy = .5, focusMode = false;
+const projects = macosProjects;
+const caps = macosCapabilities;
+const jobs = macosJobs;
+const clients = macosClients;
+const reviews = macosPrinciples;
+const sectionCopy = sectionCopyData;
 
 /* ---------------- Clock & calendar ---------------- */
 function tick(){
@@ -91,11 +63,13 @@ if (eyebrowEl) {
 
 const nameEl = $('#name');
 let charIdx = 0;
-nameEl.innerHTML = [...'Shahbaz Tayyab'].map(ch => ch === ' '
-  ? '<span class="sp" aria-hidden="true"> </span>'
-  : `<span class="char-mask" aria-hidden="true"><span class="char-in" style="--i:${charIdx++}">${ch}</span></span>`
-).join('');
-const letters = $$('.char-mask', nameEl);
+if (nameEl) {
+  nameEl.innerHTML = [...macosSite.name].map(ch => ch === ' '
+    ? '<span class="sp" aria-hidden="true"> </span>'
+    : `<span class="char-mask" aria-hidden="true"><span class="char-in" style="--i:${charIdx++}">${ch}</span></span>`
+  ).join('');
+}
+const letters = nameEl ? $$('.char-mask', nameEl) : [];
 
 const ledeEl = $('.lede', hero);
 if (ledeEl) {
@@ -139,7 +113,7 @@ playHeroReveal();
 addEventListener('pageshow', e => { if (e.persisted) playHeroReveal(); });
 
 hero.addEventListener('pointermove', e => {
-  if (!fine.matches || root.classList.contains('calm')) return;
+  if (!fine.matches || html.classList.contains('calm')) return;
   letters.forEach(l => {
     const r = l.getBoundingClientRect();
     const d = Math.hypot(e.clientX - (r.left + r.width/2), e.clientY - (r.top + r.height/2));
@@ -182,7 +156,7 @@ fine.addEventListener?.('change', () => $$('.widget').forEach(w => { w.style.tra
 
 /* ---------------- Now playing ---------------- */
 { let playing = true, t = 64; const total = 232; const music = $('#music');
-  const tracks = [['Deep Work Commits','Focus Mix · Vol. 01'],['Ambient API Calls','Deep Work · Vol. 03'],['Synthwave for Deploy','Late Shipping · Vol. 07']];
+  const tracks = trackList;
   let ti = 0;
   const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
   const draw = () => { $('#progBar').style.width = (t/total*100) + '%'; $('#tNow').textContent = fmt(t); };
@@ -229,7 +203,7 @@ if (workSec) {
 
     const wLetters = $$('.char-mask:not(.sup-mask)', wTitle);
     wTitle.addEventListener('pointermove', e => {
-      if (!fine.matches || root.classList.contains('calm')) return;
+      if (!fine.matches || html.classList.contains('calm')) return;
       wLetters.forEach(l => {
         const r = l.getBoundingClientRect();
         const d = Math.hypot(e.clientX - (r.left + r.width/2), e.clientY - (r.top + r.height/2));
@@ -333,7 +307,7 @@ function csHTML(p){
 }
 function showLayer(fromEl){
   layer.hidden = false; layer.classList.remove('closing');
-  root.style.overflow = 'hidden';
+  html.style.overflow = 'hidden';
   const from = fromEl?.getBoundingClientRect();
   const to = win.getBoundingClientRect();
   if (from) {
@@ -371,7 +345,7 @@ function closeWin(){
   if (layer.hidden) return;
   layer.classList.add('closing');
   const a = win.animate([{transform:'none', opacity:1},{transform:'scale(.94)', opacity:0}], {duration:220, easing:'ease-in'});
-  a.onfinish = () => { layer.hidden = true; root.style.overflow = ''; opener?.focus?.({preventScroll:true}); };
+  a.onfinish = () => { layer.hidden = true; html.style.overflow = ''; opener?.focus?.({preventScroll:true}); };
 }
 function minimizeWin(){
   if (curIdx < 0) return closeWin();
@@ -381,7 +355,7 @@ function minimizeWin(){
   const dx = (target.left + target.width/2) - (r.left + r.width/2), dy = (target.top + target.height/2) - (r.top + r.height/2);
   layer.classList.add('closing');
   const a = win.animate([{transform:'none', opacity:1, clipPath:'inset(0 round 14px)'},{transform:`translate(${dx*.4}px,${dy*.55}px) scale(.55,.4) skewX(${dx>0?-8:8}deg)`, opacity:.9, offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.04)`, opacity:.2}], {duration:560, easing:'cubic-bezier(.5,0,.6,1)'});
-  a.onfinish = () => { layer.hidden = true; root.style.overflow = ''; addMin(curIdx); };
+  a.onfinish = () => { layer.hidden = true; html.style.overflow = ''; addMin(curIdx); };
 }
 function addMin(i){
   removeMin(); const p = projects[i];
@@ -420,17 +394,17 @@ $('#wbar').addEventListener('dblclick', e => { if (!e.target.closest('button')) 
 
 /* ---------------- Theme / accent / toggles ---------------- */
 function setMode(m){
-  if (m === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', m);
+  if (m === 'auto') html.removeAttribute('data-theme'); else html.setAttribute('data-theme', m);
   $$('#appear button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
 }
-const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const isDark = () => html.dataset.theme ? html.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 $$('#appear button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-if (root.dataset.theme) setMode(root.dataset.theme);
+if (html.dataset.theme) setMode(html.dataset.theme);
 function toggleTheme(){ setMode(isDark() ? 'light' : 'dark'); }
 
 $('#dots').innerHTML = accents.map(([n, c], i) => `<button class="dot" style="--c:${c}" aria-label="${n}" aria-pressed="${i === 0}" data-c="${c}"></button>`).join('');
 $$('#dots .dot').forEach(d => d.addEventListener('click', () => {
-  root.style.setProperty('--accent', d.dataset.c);
+  html.style.setProperty('--accent', d.dataset.c);
   $$('#dots .dot').forEach(x => x.setAttribute('aria-pressed', x === d));
 }));
 
@@ -442,7 +416,7 @@ $('#tFocus').addEventListener('click', () => {
   focusMode = !focusMode; pressToggle('#tFocus', focusMode);
   setIsland(focusMode ? 'Focus is on · notifications silenced' : sectionCopy[curSec], focusMode ? 'moon' : 'dot');
 });
-$('#tMotion').addEventListener('click', () => { const on = root.classList.toggle('calm'); pressToggle('#tMotion', on); });
+$('#tMotion').addEventListener('click', () => { const on = html.classList.toggle('calm'); pressToggle('#tMotion', on); });
 let wall = 0;
 function nextWall(){ wall = (wall + 1) % 4; hero.dataset.wall = wall; pressToggle('#tWall', wall !== 0); }
 $('#tWall').addEventListener('click', nextWall);
@@ -453,7 +427,7 @@ $('#tJiggle').addEventListener('click', () => setJiggle(!$('#widgets').classList
 { const s = $('#whimsy');
   const set = v => {
     v = Math.max(0, Math.min(100, Math.round(v))); whimsy = v / 100;
-    root.style.setProperty('--whimsy', whimsy);
+    html.style.setProperty('--whimsy', whimsy);
     $('#whimsyFill').style.height = v + '%'; $('#whimsyVal').textContent = v + '%';
     s.setAttribute('aria-valuenow', v); s.setAttribute('aria-valuetext', v + ' percent');
     const jig = v >= 90; if (jig !== $('#widgets').classList.contains('jiggle')) setJiggle(jig);
@@ -485,7 +459,6 @@ $('#marq').innerHTML = [...clients, ...clients].map(c => `<span>${c}</span>`).jo
 
 /* ---------------- Island & scroll spy ---------------- */
 const island = $('#island'), islRow = $('#islRow');
-const sectionCopy = {home:'Available for new opportunities', work:'Selected work · 6 projects', playground:'Playground · every control is live', about:'About · full-stack developer', reviews:'How I work · 4 principles', life:'Stack · tools and habits', inspo:'Notes · what keeps me shipping', contact:'Messages · replies within a day'};
 let curSec = 'home';
 const icons = {
   dot:'<span class="isl-dot"></span>',
@@ -544,7 +517,7 @@ async function copyEmail(){
 $('#copyMail').addEventListener('click', copyEmail);
 
 /* ---------------- Commands (menus, Spotlight, context) ---------------- */
-const go = id => $('#' + id).scrollIntoView({behavior: root.classList.contains('calm') ? 'auto' : 'smooth'});
+const go = id => $('#' + id).scrollIntoView({behavior: html.classList.contains('calm') ? 'auto' : 'smooth'});
 const commands = {
   aboutWin: openAbout, settings: () => go('playground'), spotlight: openSpot, wallpaper: nextWall,
   theme: toggleTheme, copy: copyEmail, contact: () => { go('contact'); setTimeout(() => $('#msgIn').focus({preventScroll:true}), 600); }, grid: toggleGrid
@@ -677,7 +650,7 @@ $$('#chips button').forEach(b => b.addEventListener('click', () => send(b.textCo
 
 /* ---------------- Star bursts ---------------- */
 function burst(el, count = 14, glyph = '★'){
-  if (root.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (html.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const cols = ['var(--star)', 'var(--accent)', '#ff2d78', '#30c552', '#a550e0'];
   for (let i = 0; i < count; i++) {
@@ -690,13 +663,7 @@ function burst(el, count = 14, glyph = '★'){
       {duration: 650 + Math.random() * 400, easing: 'cubic-bezier(.2,.8,.3,1)'}).onfinish = () => sp.remove();
   }
 }
-/* ---------------- Reviews ---------------- */
-const reviews = [
-  ['End-to-end product development', 'ST', 'Principle', 'Core', 'I take a feature through requirements, UI, API, and data into a workflow that ships.'],
-  ['Scalable and maintainable systems', 'ST', 'Principle', 'Core', 'I keep architecture clear and patterns reusable so the codebase stays readable as it grows.'],
-  ['Third-party integrations', 'ST', 'Principle', 'Core', 'I wire speech, documents, and external APIs into product flows that stay reliable.'],
-  ['Performance and reliability', 'ST', 'Principle', 'Core', 'I build for real use. Fast interfaces, stable backends, and edge cases handled with care.']
-];
+/* ---------------- Reviews / principles ---------------- */
 const avColors = ['#5ac8fa,#007aff', '#65e07a,#28b446', '#bf5af2,#8944ab', '#ff8a65,#ff3b30'];
 const tints = ['#007aff', '#30c552', '#a550e0', '#ff3b30'], tilts = [-1.6, 1.4, -1.1, 1.8];
 $('#rvRow').innerHTML = reviews.map(([t, n, r, d, b], i) => `<article class="rv" style="--tint:${tints[i % 4]};--rot:${tilts[i % 4]}deg">
@@ -850,7 +817,7 @@ const wave = $('#wave'), wctx = wave.getContext('2d'), freq = new Uint8Array(128
 function drawWave(){
   cancelAnimationFrame(waveRaf);
   const W = wave.width, H = wave.height, n = 44, bw = W / n; wctx.clearRect(0, 0, W, H);
-  const cs = getComputedStyle(root), live = playingMemo >= 0 && analyser;
+  const cs = getComputedStyle(html), live = playingMemo >= 0 && analyser;
   if (live) analyser.getByteFrequencyData(freq);
   wctx.fillStyle = live ? cs.getPropertyValue('--rec').trim() : cs.getPropertyValue('--fg3').trim();
   for (let i = 0; i < n; i++) {
@@ -988,7 +955,7 @@ function splitTitleIn(titleEl){
 
   const chars = $$('.char-mask', titleEl);
   titleEl.addEventListener('pointermove', e => {
-    if (!fine.matches || root.classList.contains('calm')) return;
+    if (!fine.matches || html.classList.contains('calm')) return;
     chars.forEach(l => {
       const r = l.getBoundingClientRect();
       const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
@@ -1095,4 +1062,10 @@ const secRevealObs = new IntersectionObserver(entries => {
   });
 }, {threshold: 0.08});
 requestAnimationFrame(() => setTimeout(() => otherSecs.forEach(s => secRevealObs.observe(s)), 60));
-})();
+
+
+  return () => {
+    intervals.forEach(clearInterval);
+    timeouts.forEach(clearTimeout);
+  };
+}
